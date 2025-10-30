@@ -1,0 +1,24 @@
+FROM debian:bookworm
+
+# Install dependencies
+RUN apt-get update && apt-get install -y \
+	nginx \
+	openssl \
+	&& rm -rf /var/lib/apt/lists/*
+
+# SSL certificates
+RUN mkdir -p /etc/nginx/ssl
+RUN openssl req -x509 -nodes \
+	-out /etc/nginx/ssl/nginx.crt \
+	-keyout /etc/nginx/ssl/nginx.key \
+	-subj "/C=BE/ST=./L=./O=42/OU=19/CN=tafocked.42.fr"
+
+# Nginx configuration
+COPY conf/nginx.conf /etc/nginx/nginx.conf
+COPY conf/docker-entrypoint.sh /usr/local/bin/
+RUN chmod +x /usr/local/bin/docker-entrypoint.sh
+
+# ENTRYPOINT [ "docker-entrypoint.sh" ]
+
+# Run in docker compose
+CMD [ "nginx", "-g", "daemon off;" ]
